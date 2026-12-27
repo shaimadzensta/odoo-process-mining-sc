@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Event Logs -->
+    <record id="view_pm_event_log_list" model="ir.ui.view">
+        <field name="name">pm.event.log.list</field>
+        <field name="model">pm.event.log</field>
+        <field name="arch" type="xml">
+            <list string="Process Mining Event Log">
+                <header>
+                    <button name="action_generate_demo_data"
+                            string="Generate Demo Data"
+                            type="object"
+                            class="btn-primary"
+                            display="always"/>
+                </header>
+                <field name="case_id"/>
+                <field name="activity"/>
+                <field name="timestamp"/>
+                <field name="resource"/>
+                <field name="variant"/>
+                <field name="duration_hours"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_pm_event_log" model="ir.actions.act_window">
+        <field name="name">Event Logs</field>
+        <field name="res_model">pm.event.log</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Process Map & Dashboard -->
+    <record id="view_pm_process_map_form" model="ir.ui.view">
+        <field name="name">pm.process.map.form</field>
+        <field name="model">pm.process.map</field>
+        <field name="arch" type="xml">
+            <form string="Process Map">
+                <header>
+                    <button name="action_refresh_map"
+                            string="Refresh Dashboard &amp; Map"
+                            type="object"
+                            class="btn-primary"/>
+                </header>
+                <sheet>
+                    <field name="kpi_html" nolabel="1"/>
+                    <group>
+                        <group string="Controls">
+                            <field name="mode" widget="radio" options="{'horizontal': true}"/>
+                            <field name="path_coverage" widget="integer"/>
+                            <field name="variant_filter"/>
+                        </group>
+                        <group string="Thresholds &amp; Period">
+                            <field name="sla_threshold_hours"/>
+                            <field name="sla_case_hours"/>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Process Map">
+                            <field name="map_html" nolabel="1"/>
+                        </page>
+                        <page string="Conformance">
+                            <field name="conformance_html" nolabel="1"/>
+                        </page>
+                        <page string="AI Diagnostic Agent">
+                            <field name="recommendations_html" nolabel="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_pm_process_map_list" model="ir.ui.view">
+        <field name="name">pm.process.map.list</field>
+        <field name="model">pm.process.map</field>
+        <field name="arch" type="xml">
+            <list string="Process Maps">
+                <field name="name"/>
+                <field name="mode"/>
+                <field name="variant_filter"/>
+                <field name="total_cases"/>
+                <field name="total_events"/>
+                <field name="avg_case_duration"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_pm_process_map" model="ir.actions.act_window">
+        <field name="name">Process Map</field>
+        <field name="res_model">pm.process.map</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Case Explorer -->
+    <record id="view_pm_case_summary_list" model="ir.ui.view">
+        <field name="name">pm.case.summary.list</field>
+        <field name="model">pm.case.summary</field>
+        <field name="arch" type="xml">
+            <list string="Case Explorer" decoration-danger="sla_status == 'breached'" decoration-success="sla_status == 'on_time'">
+                <header>
+                    <button name="action_recompute_cases"
+                            string="Recompute Cases"
+                            type="object"
+                            class="btn-primary"
+                            display="always"/>
+                </header>
+                <field name="case_id"/>
+                <field name="variant"/>
+                <field name="event_count"/>
+                <field name="start_time"/>
+                <field name="end_time"/>
+                <field name="total_duration_hours"/>
+                <field name="has_rework"/>
+                <field name="sla_status" widget="badge" decoration-danger="sla_status == 'breached'" decoration-success="sla_status == 'on_time'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_pm_case_summary" model="ir.actions.act_window">
+        <field name="name">Case Explorer</field>
+        <field name="res_model">pm.case.summary</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <!-- Bottlenecks -->
+    <record id="view_pm_bottleneck_list" model="ir.ui.view">
+        <field name="name">pm.bottleneck.list</field>
+        <field name="model">pm.bottleneck</field>
+        <field name="arch" type="xml">
+            <list string="Bottlenecks">
+                <header>
+                    <button name="action_recompute_bottlenecks"
+                            string="Analyze Bottlenecks"
+                            type="object"
+                            class="btn-primary"
+                            display="always"/>
+                </header>
+                <field name="transition"/>
+                <field name="case_count"/>
+                <field name="median_hours"/>
+                <field name="p90_hours"/>
+                <field name="total_impact_hours"/>
+                <field name="top_resource"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_pm_bottleneck" model="ir.actions.act_window">
+        <field name="name">Bottlenecks</field>
+        <field name="res_model">pm.bottleneck</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <!-- Menus -->
+    <menuitem id="menu_pm_root" name="Process Mining" sequence="10"/>
+    <menuitem id="menu_pm_event_log" name="Event Logs" parent="menu_pm_root" action="action_pm_event_log" sequence="10"/>
+    <menuitem id="menu_pm_process_map" name="Process Map" parent="menu_pm_root" action="action_pm_process_map" sequence="20"/>
+    <menuitem id="menu_pm_case_summary" name="Case Explorer" parent="menu_pm_root" action="action_pm_case_summary" sequence="30"/>
+    <menuitem id="menu_pm_bottleneck" name="Bottlenecks" parent="menu_pm_root" action="action_pm_bottleneck" sequence="40"/>
+</odoo>

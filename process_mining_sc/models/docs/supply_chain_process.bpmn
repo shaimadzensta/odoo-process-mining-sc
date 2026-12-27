@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_SC_PM"
+                  targetNamespace="http://example.com/bpmn/supply-chain-process-mining">
+  <bpmn:process id="Process_OrderToCash" name="Supply Chain Order-to-Cash" isExecutable="false">
+    <bpmn:startEvent id="StartEvent_1" name="Order Received">
+      <bpmn:outgoing>Flow_Start_Quote</bpmn:outgoing>
+    </bpmn:startEvent>
+
+    <bpmn:task id="Task_Quotation" name="Quotation Created">
+      <bpmn:incoming>Flow_Start_Quote</bpmn:incoming>
+      <bpmn:outgoing>Flow_Quote_Confirm</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:task id="Task_Confirm" name="Sales Order Confirmed">
+      <bpmn:incoming>Flow_Quote_Confirm</bpmn:incoming>
+      <bpmn:outgoing>Flow_Confirm_Split</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:exclusiveGateway id="Gateway_Fulfillment" name="Fulfillment Path">
+      <bpmn:incoming>Flow_Confirm_Split</bpmn:incoming>
+      <bpmn:outgoing>Flow_Standard</bpmn:outgoing>
+      <bpmn:outgoing>Flow_MRP</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Purchase</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <!-- Variant 1: Standard Order-to-Cash -->
+    <bpmn:sequenceFlow id="Flow_Standard" name="In Stock (Standard)" sourceRef="Gateway_Fulfillment" targetRef="Gateway_Merge"/>
+
+    <!-- Variant 2: Make-to-Order (MRP) -->
+    <bpmn:task id="Task_MO_Create" name="Manufacturing Order Created">
+      <bpmn:incoming>Flow_MRP</bpmn:incoming>
+      <bpmn:outgoing>Flow_MO_Done</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_Prod_Done" name="Production Completed">
+      <bpmn:incoming>Flow_MO_Done</bpmn:incoming>
+      <bpmn:outgoing>Flow_Prod_Merge</bpmn:outgoing>
+    </bpmn:task>
+
+    <!-- Variant 3: Stockout -> Purchase -> Deliver -->
+    <bpmn:task id="Task_RFQ" name="RFQ / Purchase Order Sent">
+      <bpmn:incoming>Flow_Purchase</bpmn:incoming>
+      <bpmn:outgoing>Flow_RFQ_GR</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_GR" name="Goods Received">
+      <bpmn:incoming>Flow_RFQ_GR</bpmn:incoming>
+      <bpmn:outgoing>Flow_GR_Merge</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:exclusiveGateway id="Gateway_Merge">
+      <bpmn:incoming>Flow_Standard</bpmn:incoming>
+      <bpmn:incoming>Flow_Prod_Merge</bpmn:incoming>
+      <bpmn:incoming>Flow_GR_Merge</bpmn:incoming>
+      <bpmn:outgoing>Flow_Merge_Deliver</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <bpmn:task id="Task_Delivery" name="Delivery Validated">
+      <bpmn:incoming>Flow_Merge_Deliver</bpmn:incoming>
+      <bpmn:outgoing>Flow_Deliver_Invoice</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:task id="Task_Invoice" name="Invoice Posted">
+      <bpmn:incoming>Flow_Deliver_Invoice</bpmn:incoming>
+      <bpmn:outgoing>Flow_Invoice_End</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:endEvent id="EndEvent_1" name="Order Completed">
+      <bpmn:incoming>Flow_Invoice_End</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <!-- Sequence Flows -->
+    <bpmn:sequenceFlow id="Flow_Start_Quote" sourceRef="StartEvent_1" targetRef="Task_Quotation"/>
+    <bpmn:sequenceFlow id="Flow_Quote_Confirm" sourceRef="Task_Quotation" targetRef="Task_Confirm"/>
+    <bpmn:sequenceFlow id="Flow_Confirm_Split" sourceRef="Task_Confirm" targetRef="Gateway_Fulfillment"/>
+    <bpmn:sequenceFlow id="Flow_MRP" name="Make-to-Order" sourceRef="Gateway_Fulfillment" targetRef="Task_MO_Create"/>
+    <bpmn:sequenceFlow id="Flow_MO_Done" sourceRef="Task_MO_Create" targetRef="Task_Prod_Done"/>
+    <bpmn:sequenceFlow id="Flow_Prod_Merge" sourceRef="Task_Prod_Done" targetRef="Gateway_Merge"/>
+    <bpmn:sequenceFlow id="Flow_Purchase" name="Stockout" sourceRef="Gateway_Fulfillment" targetRef="Task_RFQ"/>
+    <bpmn:sequenceFlow id="Flow_RFQ_GR" sourceRef="Task_RFQ" targetRef="Task_GR"/>
+    <bpmn:sequenceFlow id="Flow_GR_Merge" sourceRef="Task_GR" targetRef="Gateway_Merge"/>
+    <bpmn:sequenceFlow id="Flow_Merge_Deliver" sourceRef="Gateway_Merge" targetRef="Task_Delivery"/>
+    <bpmn:sequenceFlow id="Flow_Deliver_Invoice" sourceRef="Task_Delivery" targetRef="Task_Invoice"/>
+    <bpmn:sequenceFlow id="Flow_Invoice_End" sourceRef="Task_Invoice" targetRef="EndEvent_1"/>
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Process_OrderToCash">
+      <bpmndi:BPMNShape id="StartEvent_1_di" bpmnElement="StartEvent_1">
+        <dc:Bounds x="120" y="232" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Quotation_di" bpmnElement="Task_Quotation">
+        <dc:Bounds x="200" y="210" width="120" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Confirm_di" bpmnElement="Task_Confirm">
+        <dc:Bounds x="360" y="210" width="120" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Fulfillment_di" bpmnElement="Gateway_Fulfillment" isMarkerVisible="true">
+        <dc:Bounds x="525" y="225" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_MO_Create_di" bpmnElement="Task_MO_Create">
+        <dc:Bounds x="630" y="80" width="130" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Prod_Done_di" bpmnElement="Task_Prod_Done">
+        <dc:Bounds x="810" y="80" width="130" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RFQ_di" bpmnElement="Task_RFQ">
+        <dc:Bounds x="630" y="340" width="130" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_GR_di" bpmnElement="Task_GR">
+        <dc:Bounds x="810" y="340" width="130" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Merge_di" bpmnElement="Gateway_Merge" isMarkerVisible="true">
+        <dc:Bounds x="995" y="225" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Delivery_di" bpmnElement="Task_Delivery">
+        <dc:Bounds x="1090" y="210" width="120" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Invoice_di" bpmnElement="Task_Invoice">
+        <dc:Bounds x="1250" y="210" width="120" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_1_di" bpmnElement="EndEvent_1">
+        <dc:Bounds x="1412" y="232" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="Flow_Start_Quote_di" bpmnElement="Flow_Start_Quote">
+        <di:waypoint x="156" y="250"/><di:waypoint x="200" y="250"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Quote_Confirm_di" bpmnElement="Flow_Quote_Confirm">
+        <di:waypoint x="320" y="250"/><di:waypoint x="360" y="250"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Confirm_Split_di" bpmnElement="Flow_Confirm_Split">
+        <di:waypoint x="480" y="250"/><di:waypoint x="525" y="250"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Standard_di" bpmnElement="Flow_Standard">
+        <di:waypoint x="575" y="250"/><di:waypoint x="995" y="250"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_MRP_di" bpmnElement="Flow_MRP">
+        <di:waypoint x="550" y="225"/><di:waypoint x="550" y="120"/><di:waypoint x="630" y="120"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_MO_Done_di" bpmnElement="Flow_MO_Done">
+        <di:waypoint x="760" y="120"/><di:waypoint x="810" y="120"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Prod_Merge_di" bpmnElement="Flow_Prod_Merge">
+        <di:waypoint x="940" y="120"/><di:waypoint x="1020" y="120"/><di:waypoint x="1020" y="225"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Purchase_di" bpmnElement="Flow_Purchase">
+        <di:waypoint x="550" y="275"/><di:waypoint x="550" y="380"/><di:waypoint x="630" y="380"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_RFQ_GR_di" bpmnElement="Flow_RFQ_GR">
+        <di:waypoint x="760" y="380"/><di:waypoint x="810" y="380"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_GR_Merge_di" bpmnElement="Flow_GR_Merge">
+        <di:waypoint x="940" y="380"/><di:waypoint x="1020" y="380"/><di:waypoint x="1020" y="275"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Merge_Deliver_di" bpmnElement="Flow_Merge_Deliver">
+        <di:waypoint x="1045" y="250"/><di:waypoint x="1090" y="250"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Deliver_Invoice_di" bpmnElement="Flow_Deliver_Invoice">
+        <di:waypoint x="1210" y="250"/><di:waypoint x="1250" y="250"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Invoice_End_di" bpmnElement="Flow_Invoice_End">
+        <di:waypoint x="1370" y="250"/><di:waypoint x="1412" y="250"/>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
